@@ -1,0 +1,43 @@
+services:
+  DB_MYSQL:
+    image: mariadb:10.5.26
+    restart: always
+    environment:
+      - MYSQL_ROOT_PASSWORD=1234
+      - TZ=Asia/Bangkok
+    volumes:
+      - ./mysql-data:/var/lib/mysql
+    networks:
+      - abcdefghijklmNetwork
+  phpmyadmin:
+    image: phpmyadmin
+    restart: always
+    ports:
+      - "8080:80"
+    environment:
+      - PMA_ARBITRARY=1
+      - PMA_HOST=DB_MYSQL
+      - PMA_USER=root
+      - PMA_PASSWORD=1234
+    depends_on:
+      - DB_MYSQL
+    networks:
+      - abcdefghijklmNetwork
+  www:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: always
+    ports:
+      - "8081:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - DB_MYSQL
+      - phpmyadmin
+    networks:
+      - abcdefghijklmNetwork
+
+networks:
+  abcdefghijklmNetwork:
+    external: true
