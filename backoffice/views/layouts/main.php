@@ -12,6 +12,23 @@
     <?php 
     $currentUrl = $_GET['url'] ?? '';
     $userName = $_SESSION['user']['full_name'] ?? $_SESSION['user']['username'] ?? 'Guest';
+    $uiMenus = [
+        'Landing Page' => [
+            'icon' => 'fa-layer-group',
+            'items' => [
+                'banner' => 'Banner Section',
+                'features' => 'Features Section',
+                'footer' => 'Footer Section',
+            ]
+        ],
+        'Product Page' => [
+            'icon' => 'fa-box-open',
+            'items' => [
+                'grid' => 'Product Grid',
+                'detail' => 'Product Detail',
+            ]
+        ],
+    ];
     ?>
     
     <div class="min-h-screen lg:flex">
@@ -64,9 +81,43 @@
                 <a href="<?= BASE_URL ?>example" class="flex items-center px-4 py-2.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700 <?= $currentUrl === 'example' ? 'bg-gray-700 text-white' : '' ?>">
                     <i class="fa-solid fa-file w-5 mr-3"></i>ตัวอย่างหน้าเปล่า
                 </a>
-                <a href="<?= BASE_URL ?>components" class="flex items-center px-4 py-2.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700 <?= $currentUrl === 'components' ? 'bg-gray-700 text-white' : '' ?>">
+                <!-- <a href="<?= BASE_URL ?>components" class="flex items-center px-4 py-2.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700 <?= $currentUrl === 'components' ? 'bg-gray-700 text-white' : '' ?>">
                     <i class="fa-solid fa-palette w-5 mr-3"></i>UI Components
-                </a>
+                </a> -->
+                <div class="px-4 mt-4 mb-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                    UI Components
+                </div>
+
+                <?php foreach ($uiMenus as $pageName => $menuData): ?>
+                    <?php 
+                        $isActiveGroup = isset($_GET['page']) && $_GET['page'] === $pageName; 
+                    ?>
+                    
+                    <details class="group" <?= $isActiveGroup ? 'open' : '' ?>>
+                        <summary class="flex items-center justify-between px-4 py-2.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700 cursor-pointer list-none select-none">
+                            <div class="flex items-center">
+                                <i class="fa-solid <?= $menuData['icon'] ?> w-5 mr-3"></i>
+                                <?= $pageName ?>
+                            </div>
+                            <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200 group-open:rotate-180"></i>
+                        </summary>
+                        
+                        <div class="bg-gray-900/50 pb-1">
+                            <?php foreach ($menuData['items'] as $key => $label): ?>
+                                <?php 
+                                    // สร้าง URL: /components?page=PageName&section=key
+                                    $linkUrl = BASE_URL . 'components?page=' . urlencode($pageName) . '&section=' . $key;
+                                    $isActiveItem = $isActiveGroup && (isset($_GET['section']) && $_GET['section'] === $key);
+                                ?>
+                                <a href="<?= $linkUrl ?>" 
+                                   class="flex items-center pl-12 pr-4 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 <?= $isActiveItem ? 'text-white bg-gray-700' : '' ?>">
+                                    <i class="fa-solid fa-circle text-[6px] mr-3 opacity-50"></i>
+                                    <?= $label ?>
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
+                    </details>
+                <?php endforeach; ?>
             </nav>
             
             <!-- Logout -->
